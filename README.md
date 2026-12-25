@@ -2,6 +2,10 @@
 
 Self-hosted video game collection manager for retro and modern consoles. Deutsch / English, dark / light theme, local SQLite storage, IGDB integration and HTTPS. No commercial services or ROM files are included. Public release (beta). Version 3.6.1 adds a Docker-selectable website language.
 
+## Screenshot
+
+![PixelArchive collection overview](assets/screenshot-collection.webp)
+
 ## Features
 
 - Search IGDB (Twitch) for games, platforms, covers and metadata with your own credentials.
