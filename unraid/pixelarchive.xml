@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Container version="2">
   <Name>PixelArchive</Name>
-  <Repository>ghcr.io/the-weasel/pixelarchive:3.6</Repository>
+  <Repository>ghcr.io/the-weasel/pixelarchive:3.6.1</Repository>
   <Registry>https://github.com/The-Weasel/pixelarchive/pkgs/container/pixelarchive</Registry>
   <Network>bridge</Network>
   <Privileged>false</Privileged>
@@ -13,12 +13,14 @@
   <Overview>PixelArchive is a self-hosted collection manager for retro and modern video games. Search IGDB for covers and game information, track owned games, wishlist, orders, custom statuses, condition and completion, organize consoles, and protect your collection with local accounts. German and English, dark and light mode, JSON backups and CSV import/export. Set a strong initial administrator password and your server IP or DNS hostname for HTTPS. Data is stored locally in the selected appdata directory. IGDB credentials are optional and supplied by the installer.</Overview>
   <Category>Tools:Utilities Productivity:</Category>
   <ExtraSearchTerms>games gaming collection retro NES SNES Nintendo IGDB library backlog wishlist</ExtraSearchTerms>
-  <Icon>https://raw.githubusercontent.com/The-Weasel/pixelarchive/main/static/favicon.svg</Icon>
+  <Icon>https://raw.githubusercontent.com/The-Weasel/pixelarchive/main/assets/pixelarchive-icon.png</Icon>
+  <Screenshot>https://raw.githubusercontent.com/The-Weasel/pixelarchive/main/assets/screenshot-collection.webp</Screenshot>
   <License>MIT</License>
   <Beta>true</Beta>
   <WebUI>https://[IP]:[PORT:8443]</WebUI>
   <Config Name="WebUI HTTPS Port" Target="8443" Default="8443" Mode="tcp" Description="Host port for the HTTPS web interface." Type="Port" Display="always" Required="true" Mask="false"/>
   <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/pixelarchive" Mode="rw" Description="Dedicated persistent appdata directory. Create it before installing and grant UID 10001 write permission; see README." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Website language" Target="APP_LANGUAGE" Default="auto|de|en" Mode="" Description="auto keeps the application preference; de selects German; en selects English. A changed Docker setting is applied once on container start. The language can also be changed within PixelArchive." Type="Variable" Display="always" Required="true" Mask="false"/>
   <Config Name="Initial administrator" Target="APP_USER" Default="admin" Mode="" Description="Only used to create the initial administrator on an empty database." Type="Variable" Display="always" Required="true" Mask="false"/>
   <Config Name="Initial administrator password" Target="APP_PASSWORD" Default="" Mode="" Description="Choose a strong password of at least 10 characters; no default. Only used on initial setup." Type="Variable" Display="always" Required="true" Mask="true"/>
   <Config Name="HTTPS certificate host" Target="TLS_HOST" Default="localhost" Mode="" Description="Your Unraid IP address or DNS hostname, without scheme or port. Set before the first start." Type="Variable" Display="always" Required="true" Mask="false"/>
