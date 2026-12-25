@@ -1,0 +1,17 @@
+data/
+*.sqlite3*
+__pycache__/
+*.pyc
+.env
+.git/
+tests/
+*.zip
+.env.*
+!.env.example
+*.db*
+*.key
+*.pem
+*.crt
+tls/
+.github/
+unraid/

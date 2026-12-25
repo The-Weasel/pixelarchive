@@ -1,0 +1,17 @@
+.env
+data/
+__pycache__/
+*.pyc
+.env.*
+!.env.example
+*.sqlite3*
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.pem
+*.crt
+*.zip
+tls/
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,5 @@
+# PixelArchive — Konsolen-Pixelart
+
+Alle 38 PNG-Dateien (37 Systeme, 1 generisches Gamepad) in `static/pixel/` sind originale, für dieses Projekt gezeichnete Hardware-Illustrationen. Es sind keine Logos, keine übernommenen Bilder von GitHub oder Wikimedia und keine Spielfiguren. Die Bilder werden lokal aus dem Container geladen; Internetzugang ist dafür nicht nötig. `tools/draw_pixel_icons.py` enthält den vollständigen regenerierbaren Quellcode; Pillow wird nur für die optionale Neuerstellung benötigt, nicht für den Container-Betrieb.
+
+Weitere externe Icon-Pakete: z. B. [RetroPie/es-theme-pixel](https://github.com/RetroPie/es-theme-pixel) (Rookervik, nichtkommerzielle Weitergabe laut README) oder [KyleBing/retro-game-console-icons](https://github.com/KyleBing/retro-game-console-icons) (CC BY 4.0). Keine Inhalte dieser Pakete werden durch PixelArchive heruntergeladen oder mitgeliefert. Wer einzelne passende Bilder selbst bereitstellt, kann sie über die Konsolendetails importieren und sollte die jeweiligen Lizenzbedingungen beachten.

@@ -1,0 +1,29 @@
+name: pixelarchive
+services:
+  pixelarchive:
+    image: ghcr.io/the-weasel/pixelarchive:3.6
+    container_name: pixelarchive
+    restart: unless-stopped
+    ports:
+      - "${HTTPS_PORT:-8443}:8443"
+    environment:
+      TLS_ENABLED: '1'
+      TLS_HOST: ${TLS_HOST:-localhost}
+      TLS_PORT: '8443'
+      HTTP_REDIRECT_PORT: '0'
+      TLS_CERT_FILE: ${TLS_CERT_FILE:-}
+      TLS_KEY_FILE: ${TLS_KEY_FILE:-}
+      APP_USER: ${APP_USER:-admin}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
+      IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:-}
+      PIXELARCHIVE_DATA_PATH: ${PIXELARCHIVE_DATA_PATH:-./data}
+    volumes:
+      - "${PIXELARCHIVE_DATA_PATH:-./data}:/data"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Container version="2">
+  <Name>PixelArchive</Name>
+  <Repository>ghcr.io/the-weasel/pixelarchive:3.6</Repository>
+  <Registry>https://github.com/The-Weasel/pixelarchive/pkgs/container/pixelarchive</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Shell>sh</Shell>
+  <ExtraParams>--restart=unless-stopped --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
+  <Support>https://github.com/The-Weasel/pixelarchive/issues</Support>
+  <Project>https://github.com/The-Weasel/pixelarchive</Project>
+  <ReadMe>https://github.com/The-Weasel/pixelarchive/blob/main/README.md</ReadMe>
+  <Overview>PixelArchive is a self-hosted collection manager for retro and modern video games. Search IGDB for covers and game information, track owned games, wishlist, orders, custom statuses, condition and completion, organize consoles, and protect your collection with local accounts. German and English, dark and light mode, JSON backups and CSV import/export. Set a strong initial administrator password and your server IP or DNS hostname for HTTPS. Data is stored locally in the selected appdata directory. IGDB credentials are optional and supplied by the installer.</Overview>
+  <Category>Tools:Utilities Productivity:</Category>
+  <ExtraSearchTerms>games gaming collection retro NES SNES Nintendo IGDB library backlog wishlist</ExtraSearchTerms>
+  <Icon>https://raw.githubusercontent.com/The-Weasel/pixelarchive/main/static/favicon.svg</Icon>
+  <License>MIT</License>
+  <Beta>true</Beta>
+  <WebUI>https://[IP]:[PORT:8443]</WebUI>
+  <Config Name="WebUI HTTPS Port" Target="8443" Default="8443" Mode="tcp" Description="Host port for the HTTPS web interface." Type="Port" Display="always" Required="true" Mask="false"/>
+  <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/pixelarchive" Mode="rw" Description="Dedicated persistent appdata directory. Create it before installing and grant UID 10001 write permission; see README." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Initial administrator" Target="APP_USER" Default="admin" Mode="" Description="Only used to create the initial administrator on an empty database." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="Initial administrator password" Target="APP_PASSWORD" Default="" Mode="" Description="Choose a strong password of at least 10 characters; no default. Only used on initial setup." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="HTTPS certificate host" Target="TLS_HOST" Default="localhost" Mode="" Description="Your Unraid IP address or DNS hostname, without scheme or port. Set before the first start." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="Enable HTTPS" Target="TLS_ENABLED" Default="1" Mode="" Description="Keep HTTPS enabled for the WebUI." Type="Variable" Display="advanced-hide" Required="true" Mask="false"/>
+  <Config Name="Container HTTPS port" Target="TLS_PORT" Default="8443" Mode="" Description="Internal port. Leave unchanged." Type="Variable" Display="advanced-hide" Required="true" Mask="false"/>
+  <Config Name="Disable internal HTTP redirect" Target="HTTP_REDIRECT_PORT" Default="0" Mode="" Description="Leave at 0 when using the bridge template." Type="Variable" Display="advanced-hide" Required="true" Mask="false"/>
+  <Config Name="IGDB Client ID" Target="IGDB_CLIENT_ID" Default="" Mode="" Description="Optional Twitch application client ID." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="IGDB Client Secret" Target="IGDB_CLIENT_SECRET" Default="" Mode="" Description="Optional Twitch application client secret. Never share it." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Configured host data path" Target="PIXELARCHIVE_DATA_PATH" Default="" Mode="" Description="Optional display-only value shown in settings. Actual storage is the Appdata path mapping above." Type="Variable" Display="advanced-hide" Required="false" Mask="false"/>
+</Container>
