@@ -26,7 +26,7 @@ CSV_FIELDS = ['title','platform','status','region','condition','completeness','e
 PLAY_STATES={'unknown','unplayed','playing','played','completed'}
 REGIONS={'','PAL','NTSC-U','NTSC-J','Region Free','Unbekannt'}
 DEFAULT_SETTINGS={'language':'de','theme':'dark','region':'','sidebar_width':240,'card_size':190,'currency':'EUR','show_owned':True,'show_spent':True}
-VERSION='3.6'
+VERSION='3.6.1'
 FIELDS = CSV_FIELDS + ['igdb']
 MAX_BODY = 100 * 1024 * 1024
 MAX_IMAGE = 4 * 1024 * 1024
@@ -101,6 +101,7 @@ def init():
             con.execute("ALTER TABLE consoles ADD COLUMN display_name TEXT NOT NULL DEFAULT ''")
         con.execute("CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL)")
         con.execute('INSERT OR IGNORE INTO settings VALUES (1,?)',(json.dumps(DEFAULT_SETTINGS),))
+        apply_container_language(con)
         con.execute('INSERT OR IGNORE INTO consoles (name) SELECT DISTINCT platform FROM games')
 
 def image_type(raw):
@@ -197,6 +198,28 @@ def settings_get(con):
 
 def settings_save(con,value):
     con.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(value),))
+
+def apply_container_language(con):
+    """Apply a changed Docker language setting once, never on every restart.
+
+    Keep the last applied environment choice separate from collection settings so
+    a JSON restore or an ordinary UI save cannot change the remembered choice.
+    auto means the user controls the language within the application.
+    """
+    mode=os.environ.get('APP_LANGUAGE','auto').strip().lower() or 'auto'
+    if mode not in ('auto','de','en'):
+        print('Invalid APP_LANGUAGE; expected auto, de or en. Keeping stored language.',flush=True)
+        return
+    con.execute("CREATE TABLE IF NOT EXISTS instance_config (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    previous=con.execute("SELECT value FROM instance_config WHERE key='app_language'").fetchone()
+    if previous and previous['value']==mode:return
+    if mode in ('de','en'):
+        prefs=settings_get(con)
+        if prefs['language']!=mode:
+            prefs['language']=mode
+            settings_save(con,prefs)
+            access.event(con,'System','settings_changed','',{'fields':['language']})
+    con.execute("INSERT INTO instance_config(key,value) VALUES ('app_language',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(mode,))
 
 def console_clean(data):
     if not isinstance(data,dict) or not isinstance(data.get('name'),str) or not data['name'].strip() or len(data['name'].strip())>100: raise BadRequest('Konsolenname erforderlich (maximal 100 Zeichen).')

@@ -1,6 +1,6 @@
-# PixelArchive 3.6
+# PixelArchive 3.6.1
 
-Self-hosted video game collection manager for retro and modern consoles. Deutsch / English, dark / light theme, local SQLite storage, IGDB integration and HTTPS. No commercial services or ROM files are included. Initial public release (beta).
+Self-hosted video game collection manager for retro and modern consoles. Deutsch / English, dark / light theme, local SQLite storage, IGDB integration and HTTPS. No commercial services or ROM files are included. Public release (beta). Version 3.6.1 adds a Docker-selectable website language.
 
 ## Features
 
@@ -23,11 +23,12 @@ chmod 700 /mnt/user/appdata/pixelarchive
 
 Install via the Community Apps template once approved. If testing before approval, download the template from `unraid/pixelarchive.xml` and import it into your Unraid Docker templates only after the GHCR image is public. Set the following values:
 
-- Image: `ghcr.io/the-weasel/pixelarchive:3.6`.
+- Image: `ghcr.io/the-weasel/pixelarchive:3.6.1`.
 - Bridge networking, host HTTPS port (default 8443), container port 8443.
 - Appdata directory mapped to `/data` (change the host path as needed; use the same path in the mkdir/chown/chmod commands).
 - Your own initial administrator name and a strong password (10+ characters). No default password.
 - TLS_HOST: your server's actual LAN IP or DNS name without protocol/port.
+- Website language (`APP_LANGUAGE`): choose `auto`, `de` or `en` in the Unraid install form.
 - Optional IGDB client ID and secret.
 
 Open `https://<your-unraid-ip>:8443`. A unique self-signed certificate is created at first start inside `/data/tls`; verify and trust it on your own devices or configure your own trusted certificate. If you change TLS_HOST after initialization, make a backup and renew the generated certificate; changing TLS_HOST alone will not reissue it. Do not expose the app directly to the internet. Prefer a private network/VPN. The app does not need privileged mode, a host network or the Docker socket.
@@ -47,9 +48,23 @@ docker compose up -d
 For a custom data directory, adapt the commands accordingly. If building from source before the published image is available:
 
 ```sh
-docker build -t ghcr.io/the-weasel/pixelarchive:3.6 .
+docker build -t ghcr.io/the-weasel/pixelarchive:3.6.1 .
 docker compose up -d --pull never
 ```
+
+## Website language / Sprache
+
+Set `APP_LANGUAGE` in Unraid or your Compose `.env`:
+
+| Value | Meaning |
+| --- | --- |
+| `auto` (default) | Keep the current application preference; on a fresh database the default remains German. |
+| `de` | Switch to German when this value is first set or changed. |
+| `en` | Switch to English when this value is first set or changed. |
+
+Apply Docker configuration changes by recreating the container. Both the login page and the collection interface use the stored language. A language change from the Docker environment is applied once and logged, so an administrator can also switch languages in PixelArchive without that choice being reset on every restart. Select `auto` again to leave all subsequent choices to the application. This affects the website interface, not the language of imported IGDB metadata, game titles or user-entered custom status names.
+
+Existing installations migrate automatically without losing games, users, settings or backups.
 
 ## IGDB setup
 

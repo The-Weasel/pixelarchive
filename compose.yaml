@@ -1,7 +1,7 @@
 name: pixelarchive
 services:
   pixelarchive:
-    image: ghcr.io/the-weasel/pixelarchive:3.6
+    image: ghcr.io/the-weasel/pixelarchive:3.6.1
     container_name: pixelarchive
     restart: unless-stopped
     ports:
@@ -13,6 +13,7 @@ services:
       HTTP_REDIRECT_PORT: '0'
       TLS_CERT_FILE: ${TLS_CERT_FILE:-}
       TLS_KEY_FILE: ${TLS_KEY_FILE:-}
+      APP_LANGUAGE: ${APP_LANGUAGE:-auto}
       APP_USER: ${APP_USER:-admin}
       APP_PASSWORD: ${APP_PASSWORD:-}
       IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
