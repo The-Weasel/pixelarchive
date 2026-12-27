@@ -1,4 +1,4 @@
-"""Authenticated 3.6.1 API tests: original 3.4 SQLite schema, all new persistence paths."""
+"""Authenticated 3.6.2 API tests: original 3.4 SQLite schema, all new persistence paths."""
 import json, os, sys, tempfile, sqlite3, threading, urllib.request, urllib.error, http.cookiejar
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -40,7 +40,7 @@ def main():
   server=app.ThreadingHTTPServer(('127.0.0.1',0),app.Handler);t=threading.Thread(target=server.serve_forever,daemon=True);t.start();base='http://127.0.0.1:'+str(server.server_port)
   anon,admin,member=Client(base),Client(base),Client(base)
   try:
-   assert anon.req('/health')['version']=='3.6.1'
+   assert anon.req('/health')['version']=='3.6.2'
    assert b'Willkommen' in anon.req('/',raw=True) and b'/pixel/game-boy.png' in anon.req('/login',raw=True)
    assert anon.req('/api/games',expect=401)['error']
    assert anon.req('/api/backup',expect=401)['error']

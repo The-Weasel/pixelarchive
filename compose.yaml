@@ -1,7 +1,7 @@
 name: pixelarchive
 services:
   pixelarchive:
-    image: ghcr.io/the-weasel/pixelarchive:3.6.1
+    image: ghcr.io/the-weasel/pixelarchive:3.6.2
     container_name: pixelarchive
     restart: unless-stopped
     ports:
@@ -21,6 +21,8 @@ services:
       PIXELARCHIVE_DATA_PATH: ${PIXELARCHIVE_DATA_PATH:-./data}
     volumes:
       - "${PIXELARCHIVE_DATA_PATH:-./data}:/data"
+    # Brief privileged setup of the dedicated mount; the server drops to UID 10001.
+    user: "0:0"
     read_only: true
     tmpfs:
       - /tmp
@@ -28,3 +30,9 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID

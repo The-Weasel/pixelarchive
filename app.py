@@ -26,7 +26,7 @@ CSV_FIELDS = ['title','platform','status','region','condition','completeness','e
 PLAY_STATES={'unknown','unplayed','playing','played','completed'}
 REGIONS={'','PAL','NTSC-U','NTSC-J','Region Free','Unbekannt'}
 DEFAULT_SETTINGS={'language':'de','theme':'dark','region':'','sidebar_width':240,'card_size':190,'currency':'EUR','show_owned':True,'show_spent':True}
-VERSION='3.6.1'
+VERSION='3.6.2'
 FIELDS = CSV_FIELDS + ['igdb']
 MAX_BODY = 100 * 1024 * 1024
 MAX_IMAGE = 4 * 1024 * 1024
@@ -892,10 +892,12 @@ class Handler(BaseHTTPRequestHandler):
             import traceback; traceback.print_exc(); self.json(500,{'error':'Interner Fehler. Bitte Server-Log prüfen.'})
 
 if __name__=='__main__':
-    init(); print(f'PixelArchive läuft auf Port {PORT}; Datenspeicher: {DATA}',flush=True)
+    init(); print(f'PixelArchive: Datenspeicher {DATA}',flush=True)
     with db() as con:
         if not con.execute('SELECT 1 FROM users LIMIT 1').fetchone():print('Ersteinrichtung erforderlich: APP_USER und APP_PASSWORD in der Container-Konfiguration setzen, dann Container neu starten.',flush=True)
     if os.environ.get('TLS_ENABLED','0')=='1':
         from tls_server import serve_https
         serve_https(Handler,DATA)
-    else: ThreadingHTTPServer(('0.0.0.0',PORT),Handler).serve_forever()
+    else:
+        print(f'PixelArchive HTTP: Port {PORT}',flush=True)
+        ThreadingHTTPServer(('0.0.0.0',PORT),Handler).serve_forever()

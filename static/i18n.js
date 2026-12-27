@@ -3,8 +3,9 @@
 const EN = {
   "Speicherort nicht verfügbar.": "Storage location unavailable.",
   "Nicht konfiguriert": "Not configured",
+  "Im Docker-Template unter Appdata festgelegt.": "Set in the Docker template under Appdata.",
   "Wird geladen …": "Loading …",
-  "Den Host-Ordner in der .env über PIXELARCHIVE_DATA_PATH wählen und den Container neu erstellen. Ein neuer leerer Ordner startet eine neue Sammlung. Der alte Speicher bleibt erhalten.": "Choose the host directory using PIXELARCHIVE_DATA_PATH in .env and recreate the container. A new empty directory starts a new collection. The old storage is retained.",
+  "Den Appdata-Ordner im Docker-Template oder in Compose wählen. PixelArchive erstellt darin den Unterordner data. Den Pfad beim Update nicht ändern.": "Select the appdata directory in the Docker template or Compose. PixelArchive creates a data subdirectory inside it. Keep the path unchanged when updating.",
   "Datenbank im Container": "Database in container",
   "Konfigurierter Docker-Speicher": "Configured Docker storage",
   "Speicherort": "Storage location",

@@ -386,7 +386,7 @@ $('#demo').addEventListener('click',async()=>{if(!confirm(tr('Acht Beispielspiel
 async function showStorage(){
   if(!isAdmin())return;
   const source=$('#storage-source'),db=$('#storage-db');source.textContent=tr('Wird geladen …');db.textContent='—';
-  try{const data=await api('/api/storage');source.textContent=data.source||tr('Nicht konfiguriert');db.textContent=data.container_path+'/'+data.database;}
+  try{const data=await api('/api/storage');source.textContent=data.source||tr('Im Docker-Template unter Appdata festgelegt.');db.textContent=data.container_path+'/'+data.database;}
   catch(e){source.textContent=tr('Speicherort nicht verfügbar.');toast(e.message,true);}
 }
 $('#manage').addEventListener('click',()=>{closeMenu();fillPreferences();renderStatusManagement();$('#data-status').textContent='';$('#data-dialog').showModal();showStorage();});

@@ -1,10 +1,8 @@
-# PixelArchive 3.6.1
+# PixelArchive 3.6.2
 
-Self-hosted video game collection manager for retro and modern consoles. Deutsch / English, dark / light theme, local SQLite storage, IGDB integration and HTTPS. No commercial services or ROM files are included. Public release (beta). Version 3.6.1 adds a Docker-selectable website language.
+Self-hosted video game collection manager for retro and modern consoles. Deutsch / English, dark / light theme, local SQLite storage, IGDB integration and HTTPS. No commercial services or ROM files are included. Public release (beta). Version 3.6.2 fixes Appdata permissions on Unraid and simplifies the install form.
 
-## Screenshot
-
-![PixelArchive collection overview](assets/screenshot-collection.webp)
+![PixelArchive collection screenshot](assets/screenshot-collection.webp)
 
 ## Features
 
@@ -17,42 +15,62 @@ Self-hosted video game collection manager for retro and modern consoles. Deutsch
 
 ## Unraid: installation
 
-PixelArchive runs as the non-root user UID/GID **10001:10001**. Before installing, prepare a dedicated data directory (do not change permissions of an existing shared folder):
+Install PixelArchive through Unraid Community Applications. No manual chown or mkdir is needed with the 3.6.2 template. Use a dedicated Appdata directory, not a shared directory used by other containers.
 
-```sh
-mkdir -p /mnt/user/appdata/pixelarchive
-chown 10001:10001 /mnt/user/appdata/pixelarchive
-chmod 700 /mnt/user/appdata/pixelarchive
-```
-
-Install via the Community Apps template once approved. If testing before approval, download the template from `unraid/pixelarchive.xml` and import it into your Unraid Docker templates only after the GHCR image is public. Set the following values:
-
-- Image: `ghcr.io/the-weasel/pixelarchive:3.6.1`.
-- Bridge networking, host HTTPS port (default 8443), container port 8443.
-- Appdata directory mapped to `/data` (change the host path as needed; use the same path in the mkdir/chown/chmod commands).
-- Your own initial administrator name and a strong password (10+ characters). No default password.
-- TLS_HOST: your server's actual LAN IP or DNS name without protocol/port.
-- Website language (`APP_LANGUAGE`): choose `auto`, `de` or `en` in the Unraid install form.
+- Image: `ghcr.io/the-weasel/pixelarchive:3.6.2`
+- Network: bridge (default); choose another network if needed.
+- WebUI HTTPS Port: host port 8443 (adjust if occupied). Internal HTTPS port is fixed at 8443.
+- Appdata directory: default `/mnt/user/appdata/pixelarchive`, mapped to `/data`. PixelArchive automatically creates `/data/data` for the database and certificates.
+- Your own initial administrator name and strong password (10+ characters). No default password.
+- TLS_HOST: your LAN IP address or DNS hostname without protocol/port.
+- Website language (`APP_LANGUAGE`): auto, de or en.
 - Optional IGDB client ID and secret.
 
-Open `https://<your-unraid-ip>:8443`. A unique self-signed certificate is created at first start inside `/data/tls`; verify and trust it on your own devices or configure your own trusted certificate. If you change TLS_HOST after initialization, make a backup and renew the generated certificate; changing TLS_HOST alone will not reissue it. Do not expose the app directly to the internet. Prefer a private network/VPN. The app does not need privileged mode, a host network or the Docker socket.
+Open `https://<your-unraid-ip>:8443` (or your selected host port). With a dedicated br0 IP, the container listens on its internal port 8443. A unique self-signed certificate is created at first start inside `/data/data/tls`; verify and trust it on your own devices or configure your own trusted certificate. Changing TLS_HOST after initialization does not automatically regenerate that certificate. Do not expose the app directly to the internet; prefer a private network/VPN.
+
+### Storage layout
+
+```text
+/mnt/user/appdata/pixelarchive/
+└── data/
+    ├── pixelarchive.sqlite3
+    └── tls/
+        ├── server.crt
+        └── server.key
+```
+
+The new template starts a small initialization routine as root with only CHOWN, DAC_OVERRIDE, FOWNER, SETUID and SETGID capabilities, restricted to the dedicated mount and its immediate data folder. It switches to UID/GID 10001:10001 before opening the database or starting the web server. The root filesystem remains read-only, with no privileged mode or Docker socket. Do not map the whole appdata share to this container. Explicit Docker console commands can run as the configured startup user; for application maintenance, use `docker exec -u 10001:10001 PixelArchive python access.py reset admin` (adjust names).
+
+### Upgrading from 3.6 or 3.6.1
+
+1. Stop the old container and back up the entire existing Appdata directory, including any SQLite WAL files and TLS files. A collection-only JSON export is not a full backup.
+2. Keep the existing Appdata host mapping unchanged. Do **not** append /data to the host path or remove the old database. Stop any other container using that directory.
+3. Recreate the container using image 3.6.2. The startup routine copies a consistent SQLite snapshot and the existing generated TLS certificate/key into the new subdirectory and switches to that copy atomically. The original root-level database and TLS files remain as a pre-update backup. Subsequent changes are stored only under data/.
+4. Check your games, settings, logins and HTTPS. Keep your separate backup. If both layouts have databases without a migration marker, the container refuses to start rather than choosing a collection silently.
+
+Previously installed CA configurations may retain their original Extra Parameters when updated. The image default remains the unprivileged user 10001, so old installations with writable Appdata can migrate without new privileges. For a fresh/unwritable directory, use the new template's Extra Parameters:
+
+```text
+--restart=unless-stopped --read-only --tmpfs /tmp --cap-drop=ALL --cap-add=CHOWN --cap-add=DAC_OVERRIDE --cap-add=FOWNER --cap-add=SETUID --cap-add=SETGID --user=0:0 --security-opt=no-new-privileges:true
+```
+
+The initializer does not recursively change ownership of existing files. If you imported files from another system with incompatible owners or explicitly configured a custom DATA_DIR, correct the permissions for the dedicated database/certificate files and retain your existing mapping; never change permissions on the entire Unraid appdata share.
 
 ## Docker Compose (any Docker host)
 
-Copy `.env.example` to `.env` and fill in the administrator password, TLS host, optional IGDB credentials and desired host directory. Prepare that directory for UID 10001:
+Copy `.env.example` to `.env` and fill in the administrator password, TLS host, optional IGDB credentials and desired dedicated appdata directory. The supplied Compose file uses the same restricted initializer as the Unraid template.
 
 ```sh
-mkdir -p data
-sudo chown 10001:10001 data
-sudo chmod 700 data
 docker compose pull
 docker compose up -d
 ```
 
-For a custom data directory, adapt the commands accordingly. If building from source before the published image is available:
+The existing default host mapping `./data` is retained for compatibility; the actual database now lives in `./data/data`. Use the same host path on upgrade. Direct Docker users who do not opt into the root initializer can instead pre-create a writable appdata directory for UID/GID 10001 and run the image's default non-root user.
+
+If building from source before the published image is available:
 
 ```sh
-docker build -t ghcr.io/the-weasel/pixelarchive:3.6.1 .
+docker build -t ghcr.io/the-weasel/pixelarchive:3.6.2 .
 docker compose up -d --pull never
 ```
 
@@ -76,7 +94,7 @@ Create an application at https://dev.twitch.tv/console/apps using your own Twitc
 
 ## Backups and migration
 
-The `/data` directory contains the SQLite database, covers stored in SQLite, settings, users, audit log and TLS files. Stop the container and back up the entire directory for a full server migration. JSON backups from the Settings dialog contain collection data but do not include accounts, sessions or the audit log. A different empty data mount starts a new collection and requires creating an administrator. Keep existing volumes and backups until a migration has been tested. For the original private Compose installation, preserve its original network settings and existing data mapping if you want to migrate; the public template intentionally uses a generic bridge network.
+The `/data/data` directory contains the SQLite database, covers stored in SQLite, settings, users, audit log and TLS files. Back up the entire mounted Appdata directory (`/data`), including retained pre-upgrade files. Stop the container and back up the entire directory for a full server migration. JSON backups from the Settings dialog contain collection data but do not include accounts, sessions or the audit log. A different empty data mount starts a new collection and requires creating an administrator. Keep existing volumes and backups until a migration has been tested. For the original private Compose installation, preserve its original network settings and existing data mapping if you want to migrate; the public template intentionally uses a generic bridge network.
 
 ## Development and support
 

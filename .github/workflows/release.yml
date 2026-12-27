@@ -30,33 +30,18 @@ jobs:
           python3 tests/igdb_smoke.py
           python3 tests/duplicates_smoke.py
           python3 tests/container_language_smoke.py
+          python3 tests/container_storage_smoke.py
           for test in tests/*smoke.js; do
             case "$test" in *browser_smoke.js) continue ;; esac
             node "$test"
           done
       - name: Build container
         run: docker build --pull --tag "${{ steps.meta.outputs.image }}" .
-      - name: Verify container with writable appdata and HTTPS
+      - name: Verify fresh Unraid installation, permissions, HTTPS and legacy upgrade
         shell: bash
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
-        run: |
-          set -euo pipefail
-          DATA="$(mktemp -d)"
-          sudo chown 10001:10001 "$DATA"
-          sudo chmod 700 "$DATA"
-          trap 'docker logs pixelarchive-ci || true; docker rm -f pixelarchive-ci || true; sudo rm -rf "$DATA"' EXIT
-          docker run -d --name pixelarchive-ci --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges:true -p 127.0.0.1:18443:8443 -v "$DATA:/data" -e APP_USER=ciadmin -e APP_PASSWORD=fixture-test-password -e APP_LANGUAGE=en "$IMAGE"
-          for i in {1..35}; do
-            if curl -kfsS https://127.0.0.1:18443/health > health.json; then break; fi
-            sleep 2
-          done
-          python3 -c 'import json; assert json.load(open("health.json"))["ok"]'
-          curl -kfsS https://127.0.0.1:18443/api/session | python3 -c 'import json,sys; assert json.load(sys.stdin)["language"]=="en"'
-          curl -kfsS -c /tmp/pixelarchive-ci-cookie -H 'Content-Type: application/json' --data '{"username":"ciadmin","password":"fixture-test-password"}' https://127.0.0.1:18443/api/login
-          curl -kfsS -b /tmp/pixelarchive-ci-cookie https://127.0.0.1:18443/api/games | python3 -c 'import json,sys; assert json.load(sys.stdin)==[]'
-          curl -kfsS -b /tmp/pixelarchive-ci-cookie https://127.0.0.1:18443/api/settings | python3 -c 'import json,sys; assert json.load(sys.stdin)["language"]=="en"'
-          sudo test -f "$DATA/pixelarchive.sqlite3"
+        run: bash tests/docker_release_smoke.sh
       - name: Log in to GitHub Container Registry
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
