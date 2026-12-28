@@ -1,6 +1,6 @@
-# PixelArchive 3.6.2
+# PixelArchive 3.6.3
 
-Self-hosted video game collection manager for retro and modern consoles. Deutsch / English, dark / light theme, local SQLite storage, IGDB integration and HTTPS. No commercial services or ROM files are included. Public release (beta). Version 3.6.2 fixes Appdata permissions on Unraid and simplifies the install form.
+Self-hosted video game collection manager for retro and modern consoles. Deutsch / English, dark / light theme, local SQLite storage, IGDB integration and HTTPS. No commercial services or ROM files are included. Version 3.6.3 introduces a tested rolling release tag for normal Docker updates.
 
 ![PixelArchive collection screenshot](assets/screenshot-collection.webp)
 
@@ -15,9 +15,9 @@ Self-hosted video game collection manager for retro and modern consoles. Deutsch
 
 ## Unraid: installation
 
-Install PixelArchive through Unraid Community Applications. No manual chown or mkdir is needed with the 3.6.2 template. Use a dedicated Appdata directory, not a shared directory used by other containers.
+Install PixelArchive through Unraid Community Applications. No manual chown or mkdir is needed with the current template. Use a dedicated Appdata directory, not a shared directory used by other containers.
 
-- Image: `ghcr.io/the-weasel/pixelarchive:3.6.2`
+- Image: `ghcr.io/the-weasel/pixelarchive:latest` (tested releases; numbered tags remain available).
 - Network: bridge (default); choose another network if needed.
 - WebUI HTTPS Port: host port 8443 (adjust if occupied). Internal HTTPS port is fixed at 8443.
 - Appdata directory: default `/mnt/user/appdata/pixelarchive`, mapped to `/data`. PixelArchive automatically creates `/data/data` for the database and certificates.
@@ -27,6 +27,14 @@ Install PixelArchive through Unraid Community Applications. No manual chown or m
 - Optional IGDB client ID and secret.
 
 Open `https://<your-unraid-ip>:8443` (or your selected host port). With a dedicated br0 IP, the container listens on its internal port 8443. A unique self-signed certificate is created at first start inside `/data/data/tls`; verify and trust it on your own devices or configure your own trusted certificate. Changing TLS_HOST after initialization does not automatically regenerate that certificate. Do not expose the app directly to the internet; prefer a private network/VPN.
+
+### Updates from 3.6.3 onward
+
+New CA installations use `ghcr.io/the-weasel/pixelarchive:latest`. Each newest successfully tested numbered release is also published under this tag. Unraid can then detect new images via **Docker → Check for Updates**. Updating a Docker image does not depend on the Installed badge in the CA search or the name of the container.
+
+If you installed 3.6.2 (or another numbered version), first back up the entire existing Appdata directory with the container stopped. Once 3.6.3 and latest are published, edit your existing container in Unraid and change only the Repository to `ghcr.io/the-weasel/pixelarchive:latest`; keep the same network, IP, HTTPS mapping, Appdata, credentials and Extra Parameters. Apply and check the version in the WebUI. Do not reinstall over another collection.
+
+You can still use a fixed numbered tag such as `3.6.3` if you prefer manual upgrades. Older numbered releases remain available, but downgrading an existing database is not guaranteed; keep a pre-update backup.
 
 ### Storage layout
 
@@ -45,7 +53,7 @@ The new template starts a small initialization routine as root with only CHOWN, 
 
 1. Stop the old container and back up the entire existing Appdata directory, including any SQLite WAL files and TLS files. A collection-only JSON export is not a full backup.
 2. Keep the existing Appdata host mapping unchanged. Do **not** append /data to the host path or remove the old database. Stop any other container using that directory.
-3. Recreate the container using image 3.6.2. The startup routine copies a consistent SQLite snapshot and the existing generated TLS certificate/key into the new subdirectory and switches to that copy atomically. The original root-level database and TLS files remain as a pre-update backup. Subsequent changes are stored only under data/.
+3. Recreate the container using image 3.6.3 or latest. The startup routine copies a consistent SQLite snapshot and the existing generated TLS certificate/key into the new subdirectory and switches to that copy atomically. The original root-level database and TLS files remain as a pre-update backup. Subsequent changes are stored only under data/.
 4. Check your games, settings, logins and HTTPS. Keep your separate backup. If both layouts have databases without a migration marker, the container refuses to start rather than choosing a collection silently.
 
 Previously installed CA configurations may retain their original Extra Parameters when updated. The image default remains the unprivileged user 10001, so old installations with writable Appdata can migrate without new privileges. For a fresh/unwritable directory, use the new template's Extra Parameters:
@@ -65,13 +73,13 @@ docker compose pull
 docker compose up -d
 ```
 
-The existing default host mapping `./data` is retained for compatibility; the actual database now lives in `./data/data`. Use the same host path on upgrade. Direct Docker users who do not opt into the root initializer can instead pre-create a writable appdata directory for UID/GID 10001 and run the image's default non-root user.
+Set `PIXELARCHIVE_IMAGE_TAG` in your .env to a numbered release if you want to pin an image instead of following latest. The existing default host mapping `./data` is retained for compatibility; the actual database now lives in `./data/data`. Use the same host path on upgrade. Direct Docker users who do not opt into the root initializer can instead pre-create a writable appdata directory for UID/GID 10001 and run the image's default non-root user.
 
 If building from source before the published image is available:
 
 ```sh
-docker build -t ghcr.io/the-weasel/pixelarchive:3.6.2 .
-docker compose up -d --pull never
+docker build -t ghcr.io/the-weasel/pixelarchive:3.6.3 .
+PIXELARCHIVE_IMAGE_TAG=3.6.3 docker compose up -d --pull never
 ```
 
 ## Website language / Sprache

@@ -41,9 +41,9 @@ def main():
    with response:body=response.read();assert response.status==expect,(path,response.status,body)
    return body if raw else json.loads(body)
   try:
-   assert req('/health')=={'ok':True,'version':'3.6.2'} and b'EN =' in req('/i18n.js?v=3.6.2',raw=True)
-   html=req('/',raw=True);assert b'v3.6.2' in html and b'/hardware.js?v=3.6.2' in html
-   assert b'Wikimedia' not in req('/hardware.js?v=3.6.2',raw=True)
+   assert req('/health')=={'ok':True,'version':'3.6.3'} and b'EN =' in req('/i18n.js?v=3.6.3',raw=True)
+   html=req('/',raw=True);assert b'v3.6.3' in html and b'/hardware.js?v=3.6.3' in html
+   assert b'Wikimedia' not in req('/hardware.js?v=3.6.3',raw=True)
    pixel_dir=Path(__file__).resolve().parents[1]/'static'/'pixel'
    assert len(list(pixel_dir.glob('*.png')))==38
    for sprite in pixel_dir.glob('*.png'):

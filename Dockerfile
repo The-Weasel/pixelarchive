@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8080 DATA_DIR=/data/data APP_LANGUAGE=auto TLS_ENABLED=1 TLS_HOST=localhost TLS_PORT=8443 HTTP_REDIRECT_PORT=0
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
-LABEL org.opencontainers.image.title="PixelArchive" org.opencontainers.image.description="Self-hosted video game collection manager" org.opencontainers.image.version="3.6.2" org.opencontainers.image.source="https://github.com/The-Weasel/pixelarchive" org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.title="PixelArchive" org.opencontainers.image.description="Self-hosted video game collection manager" org.opencontainers.image.version="3.6.3" org.opencontainers.image.source="https://github.com/The-Weasel/pixelarchive" org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 RUN groupadd --system --gid 10001 pixelarchive && useradd --system --uid 10001 --gid pixelarchive --no-create-home pixelarchive \
     && mkdir -p /data && chown pixelarchive:pixelarchive /data

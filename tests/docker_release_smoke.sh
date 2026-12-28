@@ -6,14 +6,14 @@ WORK="$(mktemp -d)"
 trap 'docker logs pixelarchive-ci-fresh 2>/dev/null || true; docker logs pixelarchive-ci-upgrade 2>/dev/null || true; docker rm -f pixelarchive-ci-fresh pixelarchive-ci-upgrade >/dev/null 2>&1 || true; sudo rm -rf -- "$WORK"' EXIT
 
 # Use the exact candidate CA template, even before the old public XML is updated.
-read -r -a CA_ARGS <<< "$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("tests/fixtures/pixelarchive-3.6.2.xml.txt").getroot().findtext("ExtraParams"))')"
+read -r -a CA_ARGS <<< "$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("tests/fixtures/pixelarchive-3.6.3.xml.txt").getroot().findtext("ExtraParams"))')"
 COMMON=(--read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges:true)
 AUTH=(-e APP_USER=ciadmin -e APP_PASSWORD=fixture-test-password -e APP_LANGUAGE=en)
 wait_health() {
   local url="$1"
   for i in {1..35}; do
     if curl -kfsS "$url/health" > "$WORK/health.json"; then
-      python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))=={"ok":True,"version":"3.6.2"}' "$WORK/health.json"
+      python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))=={"ok":True,"version":"3.6.3"}' "$WORK/health.json"
       return
     fi
     sleep 2

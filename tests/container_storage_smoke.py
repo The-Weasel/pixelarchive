@@ -105,12 +105,14 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / (boot.DATABASE + '-wal')).symlink_to(old)
     rejects(root, 'symlink')
 
-template = ET.parse(Path(__file__).resolve().parents[1] / 'tests/fixtures/pixelarchive-3.6.2.xml.txt').getroot()
+template = ET.parse(Path(__file__).resolve().parents[1] / 'tests/fixtures/pixelarchive-3.6.3.xml.txt').getroot()
 configs = template.findall('Config')
 assert [c.attrib['Target'] for c in configs if c.attrib['Type'] == 'Port'] == ['8443']
 assert [c.attrib['Target'] for c in configs if c.attrib['Type'] == 'Path'] == ['/data']
 assert not {'TLS_PORT', 'TLS_ENABLED', 'HTTP_REDIRECT_PORT', 'PIXELARCHIVE_DATA_PATH'} & {c.attrib['Target'] for c in configs}
 assert template.findtext('WebUI') == 'https://[IP]:[PORT:8443]'
+assert template.findtext('Repository') == 'ghcr.io/the-weasel/pixelarchive:latest'
+assert template.find('Beta') is None
 assert '--user=0:0' in template.findtext('ExtraParams')
 assert '--cap-drop=ALL' in template.findtext('ExtraParams')
 print('Container storage and Unraid template tests passed.')

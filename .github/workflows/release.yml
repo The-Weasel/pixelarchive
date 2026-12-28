@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
   packages: write
+# Keep tag promotion serialized even when releases are triggered close together.
+concurrency:
+  group: pixelarchive-container-release
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -21,8 +25,9 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "v$VERSION"
           fi
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
-          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          BASE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "image=$BASE:$VERSION" >> "$GITHUB_OUTPUT"
+          echo "latest=$BASE:latest" >> "$GITHUB_OUTPUT"
       - name: Run existing regression tests
         run: |
           python3 tests/v35_smoke.py
@@ -31,6 +36,7 @@ jobs:
           python3 tests/duplicates_smoke.py
           python3 tests/container_language_smoke.py
           python3 tests/container_storage_smoke.py
+          python3 tests/release_policy_smoke.py
           for test in tests/*smoke.js; do
             case "$test" in *browser_smoke.js) continue ;; esac
             node "$test"
@@ -42,11 +48,29 @@ jobs:
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
         run: bash tests/docker_release_smoke.sh
+      # Workflow dispatch on a branch is test-only. Publish from actual release tags.
       - name: Log in to GitHub Container Registry
+        if: github.ref_type == 'tag'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Publish tested image
+      - name: Publish tested versioned image
+        if: github.ref_type == 'tag'
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
         run: docker push "$IMAGE"
+      - name: Promote newest tested release to latest
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          LATEST: ${{ steps.meta.outputs.latest }}
+        run: |
+          set -euo pipefail
+          PROMOTE="$(git ls-remote --refs --tags origin | python3 tools/release_policy.py "$GITHUB_REF_NAME")"
+          if [[ "$PROMOTE" == "true" ]]; then
+            docker tag "$IMAGE" "$LATEST"
+            docker push "$LATEST"
+          else
+            echo "A newer release tag exists. Leaving latest unchanged."
+          fi
